@@ -1,0 +1,14 @@
+CREATE TABLE IF NOT EXISTS url
+(
+    id    SERIAL PRIMARY KEY,
+    alias VARCHAR(255) UNIQUE NOT NULL,
+    url   TEXT UNIQUE         NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS url_analytics
+(
+    id         SERIAL PRIMARY KEY,
+    url_id     INTEGER REFERENCES url (id) ON DELETE CASCADE,
+    user_agent TEXT,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
