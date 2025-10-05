@@ -5,10 +5,15 @@ stages:
 variables:
   DOCKER_DRIVER: overlay2
   DOCKER_TLS_CERTDIR: ""
+  DOCKER_HOST: tcp://docker:2375
+  DOCKER_CLIENT_TIMEOUT: 300
+  COMPOSE_HTTP_TIMEOUT: 300
   IMAGE_TAG: $CI_REGISTRY_IMAGE:latest
 
 before_script:
   - echo $CI_REGISTRY_PASSWORD | docker login -u $CI_REGISTRY_USER --password-stdin $CI_REGISTRY
+  - docker pull golang:1.23.6-alpine || true
+  - docker pull alpine:3.18 || true
 
 build:
   stage: build
@@ -16,7 +21,8 @@ build:
     - docker
   image: docker:20.10.16
   services:
-    - docker:dind
+    - name: docker:dind
+      command: ["--dns", "8.8.8.8", "--dns", "1.1.1.1"]
   script:
     - docker info
     - docker build -t $IMAGE_TAG .
@@ -32,7 +38,8 @@ push:
     - docker
   image: docker:20.10.16
   services:
-    - docker:dind
+    - name: docker:dind
+      command: ["--dns", "8.8.8.8", "--dns", "1.1.1.1"]
   script:
     - docker push $IMAGE_TAG
   rules:
