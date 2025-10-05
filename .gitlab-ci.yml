@@ -4,7 +4,7 @@ stages:
 
 variables:
   DOCKER_DRIVER: overlay2
-  DOCKER_TLS_CERTDIR: "/certs"
+  DOCKER_TLS_CERTDIR: ""
   IMAGE_TAG: $CI_REGISTRY_IMAGE:latest
 
 before_script:
@@ -12,23 +12,24 @@ before_script:
 
 build:
   stage: build
-  image: docker:latest
+  image: docker:20.10.16
   services:
     - docker:dind
   script:
+    - docker info
     - docker build -t $IMAGE_TAG .
   artifacts:
     paths:
       - url-shortener-prime
-  only:
-    - master
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "master"'
 
 push:
   stage: push
-  image: docker:latest
+  image: docker:20.10.16
   services:
     - docker:dind
   script:
     - docker push $IMAGE_TAG
-  only:
-    - master
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "master"'
