@@ -12,6 +12,8 @@ before_script:
 
 build:
   stage: build
+  tags:
+    - docker
   image: docker:20.10.16
   services:
     - docker:dind
@@ -26,6 +28,8 @@ build:
 
 push:
   stage: push
+  tags:
+    - docker
   image: docker:20.10.16
   services:
     - docker:dind
