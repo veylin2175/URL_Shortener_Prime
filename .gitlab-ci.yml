@@ -1,21 +1,13 @@
 stages:
   - build
-  - push
 
 variables:
   DOCKER_DRIVER: overlay2
   DOCKER_TLS_CERTDIR: ""
   DOCKER_HOST: tcp://docker:2375
-  DOCKER_CLIENT_TIMEOUT: 300
-  COMPOSE_HTTP_TIMEOUT: 300
   IMAGE_TAG: $CI_REGISTRY_IMAGE:latest
 
-before_script:
-  - echo $CI_REGISTRY_PASSWORD | docker login -u $CI_REGISTRY_USER --password-stdin $CI_REGISTRY
-  - docker pull golang:1.23.6-alpine || true
-  - docker pull alpine:3.18 || true
-
-build:
+build_and_push:
   stage: build
   tags:
     - docker
@@ -24,23 +16,8 @@ build:
     - name: docker:dind
       command: ["--dns", "8.8.8.8", "--dns", "1.1.1.1"]
   script:
-    - docker info
+    - echo $CI_REGISTRY_PASSWORD | docker login -u $CI_REGISTRY_USER --password-stdin $CI_REGISTRY
     - docker build -t $IMAGE_TAG .
-  artifacts:
-    paths:
-      - url-shortener-prime
-  rules:
-    - if: '$CI_COMMIT_BRANCH == "master"'
-
-push:
-  stage: push
-  tags:
-    - docker
-  image: docker:20.10.16
-  services:
-    - name: docker:dind
-      command: ["--dns", "8.8.8.8", "--dns", "1.1.1.1"]
-  script:
     - docker push $IMAGE_TAG
   rules:
     - if: '$CI_COMMIT_BRANCH == "master"'
