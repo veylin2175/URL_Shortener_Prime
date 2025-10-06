@@ -1,2 +1,5 @@
 # Configuration
 /config/local.yml
+
+# minikube cluster
+/.minikube
