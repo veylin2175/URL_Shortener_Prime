@@ -1,0 +1,33 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: url-shortener-prime
+  labels:
+    app: url-shortener-prime
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: url-shortener-prime
+  template:
+    metadata:
+      labels:
+        app: url-shortener-prime
+    spec:
+      containers:
+        - name: app
+          image: url-shortener-prime:latest
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 8080
+            - containerPort: 6060
+          env:
+            - name: CONFIG_PATH
+              value: "/app/config/local.yml"
+          volumeMounts:
+            - name: app-config
+              mountPath: /app/config
+      volumes:
+        - name: app-config
+          configMap:
+            name: app-config

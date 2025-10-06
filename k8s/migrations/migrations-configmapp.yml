@@ -1,0 +1,32 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: migrate-files
+data:
+  000001_init.up.sql: |
+    CREATE TABLE IF NOT EXISTS url
+    (
+        id    SERIAL PRIMARY KEY,
+        alias VARCHAR(255) UNIQUE NOT NULL,
+        url   TEXT UNIQUE         NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS url_analytics
+    (
+        id         SERIAL PRIMARY KEY,
+        url_id     INTEGER REFERENCES url (id) ON DELETE CASCADE,
+        user_agent TEXT,
+        created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+    );
+
+  000001_init.down.sql: |
+    DROP TABLE IF EXISTS url;
+    DROP TABLE IF EXISTS url_analytics;
+
+  000002_add_indexes.up.sql: |
+    CREATE INDEX IF NOT EXISTS idx_url_analytics_url_id ON url_analytics (url_id);
+    CREATE INDEX IF NOT EXISTS idx_url_analytics_created_at ON url_analytics (created_at);
+
+  000002_add_indexes.down.sql: |
+    DROP INDEX IF EXISTS idx_url_analytics_url_id;
+    DROP INDEX IF EXISTS idx_url_analytics_created_at;
